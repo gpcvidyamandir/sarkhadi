@@ -15,7 +15,7 @@ const firebaseConfig = {
 const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 const db = getDatabase(app);
 
-// 1. LIVE SCHOOL SETTINGS & TOP NOTICE BANNER
+// 1. Live School Settings & Notice Banner
 get(ref(db, "settings")).then((snap) => {
   if (!snap.exists()) return;
   const s = snap.val();
@@ -26,23 +26,19 @@ get(ref(db, "settings")).then((snap) => {
       el.href = "tel:" + s.phone.replace(/\s/g, "");
     });
   }
-
   if (s.whatsapp) {
     document.querySelectorAll("[data-whatsapp]").forEach((el) => {
       el.href = "https://wa.me/" + s.whatsapp.replace(/\D/g, "");
     });
   }
-
   if (s.noticeTitle) {
     const el = document.querySelector("[data-notice-title]");
     if (el) el.textContent = s.noticeTitle;
   }
-
   if (s.noticeText) {
     const el = document.querySelector("[data-notice-text]");
     if (el) el.textContent = s.noticeText;
   }
-
   if (s.noticeButton) {
     const el = document.querySelector("[data-notice-button]");
     if (el) {
@@ -52,13 +48,12 @@ get(ref(db, "settings")).then((snap) => {
   }
 });
 
-// 2. LIVE ANNOUNCEMENT BANNER (#school-announcement)
+// 2. Live Announcement Banner
 get(ref(db, "announcement")).then((snap) => {
   const banner = document.getElementById("school-announcement");
   if (!banner || !snap.exists()) return;
 
   const a = snap.val();
-
   if (a.show === false) {
     banner.style.display = "none";
     return;
@@ -84,12 +79,12 @@ get(ref(db, "announcement")).then((snap) => {
 
   const sBtn = document.getElementById("announcementSecondary");
   if (sBtn && a.secondaryButton) {
-    if (sBtn.text) sBtn.textContent = a.secondaryButton.text;
-    if (sBtn.link) sBtn.href = a.secondaryButton.link;
+    if (a.secondaryButton.text) sBtn.textContent = a.secondaryButton.text;
+    if (a.secondaryButton.link) sBtn.href = a.secondaryButton.link;
   }
 });
 
-// 3. ADMISSION ENQUIRY FORM KO FIREBASE MEIN BHI SAVE KAREIN
+// 3. Admission Enquiry Form ko Firebase mein save karein
 document.querySelectorAll("#admissionEnquiryForm").forEach((form) => {
   form.addEventListener("submit", () => {
     const enquiry = {
