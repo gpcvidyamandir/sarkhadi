@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - GPC Vidya Mandir</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #f3f4f6; color: #1f2937; }
+    .hidden { display: none !important; }
+    .card { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
+    .container { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+    input, textarea, select { width: 100%; padding: 10px; margin: 6px 0 14px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 15px; }
+    label { font-weight: 600; font-size: 14px; display: block; }
+    button { background: #1d4ed8; color: #fff; border: none; padding: 11px 18px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 15px; }
+    button:hover { background: #1e40af; }
+    .btn-danger { background: #dc2626; }
+    .btn-danger:hover { background: #b91c1c; }
+    .topbar { background: #1e3a8a; color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab-btn { background: #e5e7eb; color: #1f2937; }
+    .tab-btn.active { background: #1d4ed8; color: #fff; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+    .gallery-item { border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; background: #fff; }
+    .gallery-item img { width: 100%; height: 140px; object-fit: cover; }
+    .gallery-item .info { padding: 10px; font-size: 13px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginView" class="container" style="max-width: 400px; margin-top: 80px;">
+    <div class="card">
+      <h2 style="margin-top:0;">🔐 School Admin Login</h2>
+      <label>Admin Email</label>
+      <input type="email" id="loginEmail" placeholder="admin@school.com">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="••••••••">
+      <button id="loginBtn" style="width:100%;">Login Karein</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashboardView" class="hidden">
+    <div class="topbar">
+      <strong>🏫 GPC Vidya Mandir — Admin Panel</strong>
+      <button id="logoutBtn" class="btn-danger" style="padding: 7px 14px; font-size: 13px;">Logout</button>
+    </div>
+
+    <div class="container">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('tabAnnouncement', this)">📢 Announcement</button>
+        <button class="tab-btn" onclick="showTab('tabGallery', this)">🖼️ Gallery (Photos)</button>
+        <button class="tab-btn" onclick="showTab('tabSiteText', this)">⚙️ Site Settings</button>
+      </div>
+
+      <!-- TAB 1: ANNOUNCEMENT -->
+      <div id="tabAnnouncement" class="card">
+        <h3>Announcement Banner Control</h3>
+        <label style="display:flex; align-items:center; gap:8px; margin-bottom:14px;">
+          <input type="checkbox" id="ann_show" style="width:auto; margin:0;"> Website par Announcement dikhayein (Show/Hide)
+        </label>
+
+        <label>Badge</label>
+        <input type="text" id="ann_badge" placeholder="🎓 ADMISSION OPEN 2026–27">
+
+        <label>Title</label>
+        <input type="text" id="ann_title" placeholder="अपने बच्चे के उज्ज्वल भविष्य की मजबूत नींव रखें">
+
+        <label>Description</label>
+        <textarea id="ann_desc" rows="3"></textarea>
+
+        <label>Highlight Line</label>
+        <input type="text" id="ann_highlight" placeholder="Nursery से Class 8 तक प्रवेश उपलब्ध">
+
+        <div class="row">
+          <div>
+            <label>Primary Button Text</label>
+            <input type="text" id="ann_pText" placeholder="Admission Details →">
+          </div>
+          <div>
+            <label>Primary Button Link</label>
+            <input type="text" id="ann_pLink" placeholder="admissions.html">
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Secondary Button Text</label>
+            <input type="text" id="ann_sText" placeholder="📱 WhatsApp करें">
+          </div>
+          <div>
+            <label>Secondary Button Link</label>
+            <input type="text" id="ann_sLink" placeholder="https://wa.me/917024592100">
+          </div>
+        </div>
+
+        <button id="saveAnnBtn">💾 Announcement Save Karein</button>
+      </div>
+
+      <!-- TAB 2: GALLERY -->
+      <div id="tabGallery" class="card hidden">
+        <h3>Nayi Photo Upload Karein (Auto-Compress)</h3>
+        <label>Photo Select Karein</label>
+        <input type="file" id="gal_file" accept="image/*">
+
+        <div class="row">
+          <div>
+            <label>Title</label>
+            <input type="text" id="gal_title" placeholder="e.g. Teachers Day Celebration">
+          </div>
+          <div>
+            <label>Category</label>
+            <select id="gal_cat">
+              <option value="school|विद्यालय">विद्यालय (school)</option>
+              <option value="events|Events">Events (events)</option>
+              <option value="achievements|Achievements">Achievements (achievements)</option>
+              <option value="teachers|Teachers">Teachers (teachers)</option>
+              <option value="memories|Memories">Memories (memories)</option>
+            </select>
+          </div>
+        </div>
+
+        <label>Description</label>
+        <input type="text" id="gal_desc" placeholder="Photo ke baare mein chhoti jankari">
+
+        <button id="uploadGalBtn">☁️ Photo Upload & Save Karein</button>
+        <span id="uploadStatus" style="margin-left:10px; font-weight:600; color:#1d4ed8;"></span>
+
+        <hr style="margin:24px 0; border:none; border-top:1px solid #e5e7eb;">
+        <h3>Current Gallery Photos</h3>
+        <div id="galleryList" class="gallery-grid"></div>
+      </div>
+
+      <!-- TAB 3: SITE SETTINGS -->
+      <div id="tabSiteText" class="card hidden">
+        <h3>General Website Settings</h3>
+        <label>School Contact Phone</label>
+        <input type="text" id="set_phone" placeholder="+91 7024592100">
+
+        <label>School Email</label>
+        <input type="text" id="set_email" placeholder="school@email.com">
+
+        <label>Notice / Marquee Text (Top Bar)</label>
+        <input type="text" id="set_marquee" placeholder="Naya notice yahan likhein...">
+
+        <button id="saveSettingsBtn">💾 Settings Save Karein</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function showTab(tabId, btn) {
+      document.querySelectorAll('#tabAnnouncement, #tabGallery, #tabSiteText').forEach(el => el.classList.add('hidden'));
+      document.getElementById(tabId).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { getDatabase, ref, get, set, push, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+    // ====== 1. APNA FIREBASE CONFIG YAHAN PASTE KAREIN ======
+    const firebaseConfig = {
+      apiKey: "AAPKI_API_KEY",
+      authDomain: "AAPKA_PROJECT.firebaseapp.com",
+      databaseURL: "https://AAPKA_PROJECT-default-rtdb.firebaseio.com",
+      projectId: "AAPKA_PROJECT_ID"
+    };
+
+    // ====== 2. APNA CLOUDINARY DETAIL YAHAN PASTE KAREIN ======
+    const CLOUDINARY_CLOUD_NAME = "AAPKA_CLOUD_NAME";
+    const CLOUDINARY_UPLOAD_PRESET = "AAPKA_UNSIGNED_PRESET";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    // AUTH STATE
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        document.getElementById("loginView").classList.add("hidden");
+        document.getElementById("dashboardView").classList.remove("hidden");
+        loadAllAdminData();
+      } else {
+        document.getElementById("loginView").classList.remove("hidden");
+        document.getElementById("dashboardView").classList.add("hidden");
+      }
+    });
+
+    document.getElementById("loginBtn").onclick = () => {
+      const email = document.getElementById("loginEmail").value;
+      const pass = document.getElementById("loginPass").value;
+      signInWithEmailAndPassword(auth, email, pass).catch(e => alert("Login Error: " + e.message));
+    };
+
+    document.getElementById("logoutBtn").onclick = () => signOut(auth);
+
+    // LOAD DATA INTO ADMIN FORM
+    function loadAllAdminData() {
+      get(ref(db, "announcement")).then(snap => {
+        if (!snap.exists()) return;
+        const a = snap.val();
+        document.getElementById("ann_show").checked = !!a.show;
+        document.getElementById("ann_badge").value = a.badge || "";
+        document.getElementById("ann_title").value = a.title || "";
+        document.getElementById("ann_desc").value = a.description || "";
+        document.getElementById("ann_highlight").value = a.highlight || "";
+        document.getElementById("ann_pText").value = a.primaryButton?.text || "";
+        document.getElementById("ann_pLink").value = a.primaryButton?.link || "";
+        document.getElementById("ann_sText").value = a.secondaryButton?.text || "";
+        document.getElementById("ann_sLink").value = a.secondaryButton?.link || "";
+      });
+
+      get(ref(db, "settings")).then(snap => {
+        if (!snap.exists()) return;
+        const s = snap.val();
+        document.getElementById("set_phone").value = s.phone || "";
+        document.getElementById("set_email").value = s.email || "";
+        document.getElementById("set_marquee").value = s.marquee || "";
+      });
+
+      // LIVE GALLERY LIST
+      onValue(ref(db, "gallery"), (snap) => {
+        const container = document.getElementById("galleryList");
+        container.innerHTML = "";
+        if (!snap.exists()) {
+          container.innerHTML = "<p>Abhi koi online photo nahi hai.</p>";
+          return;
+        }
+        const items = snap.val();
+        Object.keys(items).reverse().forEach(id => {
+          const item = items[id];
+          const div = document.createElement("div");
+          div.className = "gallery-item";
+          div.innerHTML = `
+            <img src="${item.image}" alt="${item.title}">
+            <div class="info">
+              <strong>${item.title}</strong><br>
+              <small>${item.categoryName} — ${item.description}</small><br><br>
+              <button class="btn-danger" style="padding:5px 10px; font-size:12px;" data-id="${id}">Delete</button>
+            </div>
+          `;
+          div.querySelector("button").onclick = () => {
+            if (confirm("Is photo ko delete karein?")) remove(ref(db, "gallery/" + id));
+          };
+          container.appendChild(div);
+        });
+      });
+    }
+
+    // SAVE ANNOUNCEMENT
+    document.getElementById("saveAnnBtn").onclick = async () => {
+      await set(ref(db, "announcement"), {
+        show: document.getElementById("ann_show").checked,
+        badge: document.getElementById("ann_badge").value,
+        title: document.getElementById("ann_title").value,
+        description: document.getElementById("ann_desc").value,
+        highlight: document.getElementById("ann_highlight").value,
+        primaryButton: {
+          text: document.getElementById("ann_pText").value,
+          link: document.getElementById("ann_pLink").value
+        },
+        secondaryButton: {
+          text: document.getElementById("ann_sText").value,
+          link: document.getElementById("ann_sLink").value
+        }
+      });
+      alert("✅ Announcement live update ho gaya!");
+    };
+
+    // UPLOAD PHOTO TO CLOUDINARY & SAVE TO FIREBASE
+    document.getElementById("uploadGalBtn").onclick = async () => {
+      const file = document.getElementById("gal_file").files[0];
+      const title = document.getElementById("gal_title").value.trim();
+      const desc = document.getElementById("gal_desc").value.trim();
+      const [category, categoryName] = document.getElementById("gal_cat").value.split("|");
+
+      if (!file || !title) return alert("Photo aur Title dono zaroori hain.");
+
+      const status = document.getElementById("uploadStatus");
+      status.textContent = "Uploading...";
+
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+      try {
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
+          method: "POST",
+          body: formData
+        });
+        const data = await res.json();
+        if (!data.secure_url) throw new Error("Upload fail ho gaya");
+
+        // Auto-compress URL (f_auto, q_auto)
+        const optimizedUrl = data.secure_url.replace("/upload/", "/upload/f_auto,q_auto/");
+
+        await push(ref(db, "gallery"), {
+          image: optimizedUrl,
+          title,
+          description: desc,
+          category,
+          categoryName
+        });
+
+        document.getElementById("gal_file").value = "";
+        document.getElementById("gal_title").value = "";
+        document.getElementById("gal_desc").value = "";
+        status.textContent = "✅ Uploaded!";
+        setTimeout(() => status.textContent = "", 3000);
+      } catch (err) {
+        status.textContent = "";
+        alert("Error: " + err.message);
+      }
+    };
+
+    // SAVE SETTINGS
+    document.getElementById("saveSettingsBtn").onclick = async () => {
+      await set(ref(db, "settings"), {
+        phone: document.getElementById("set_phone").value,
+        email: document.getElementById("set_email").value,
+        marquee: document.getElementById("set_marquee").value
+      });
+      alert("✅ Settings save ho gayi!");
+    };
+  </script>
+</body>
+</html>
