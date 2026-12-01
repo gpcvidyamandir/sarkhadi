@@ -127,10 +127,12 @@
     </div>
 
     <div class="container">
+      <!-- 6 TABS NAVIGATION -->
       <div class="tabs">
         <button class="tab-btn active" onclick="showTab('tabAnnouncement', this)">📢 Announcement</button>
         <button class="tab-btn" onclick="showTab('tabGallery', this)">🖼️ Gallery</button>
         <button class="tab-btn" onclick="showTab('tabNews', this)">📰 News & Notices</button>
+        <button class="tab-btn" onclick="showTab('tabCirculars', this)">📄 Circulars / PDFs</button>
         <button class="tab-btn" onclick="showTab('tabEnquiries', this)">📩 Enquiries</button>
         <button class="tab-btn" onclick="showTab('tabSettings', this)">⚙️ Site Settings</button>
       </div>
@@ -246,13 +248,48 @@
         <div id="newsList"></div>
       </div>
 
-      <!-- TAB 4: ADMISSION ENQUIRIES -->
+      <!-- TAB 4: CIRCULARS / PDFs (SEPARATE FOR ACADEMICS & NEWS) -->
+      <div id="tabCirculars" class="card tab-panel hidden">
+        <h3>Naya PDF Circular / Timetable Jodein</h3>
+        <div class="row">
+          <div>
+            <label>Kahan Dikhana Hai? (Page)</label>
+            <select id="pdf_page">
+              <option value="academics">📚 Academics Page (Timetable, Syllabus, Homework)</option>
+              <option value="news">📰 News Page (Notice, Holiday List, Circular)</option>
+            </select>
+          </div>
+          <div>
+            <label>Category</label>
+            <select id="pdf_cat">
+              <option value="Exam Timetable">📝 Exam Timetable</option>
+              <option value="Syllabus / Homework">📚 Syllabus / Homework</option>
+              <option value="Official Notice">📢 Official Notice</option>
+              <option value="Holiday List">🗓️ Holiday List</option>
+            </select>
+          </div>
+        </div>
+
+        <label>PDF Title</label>
+        <input type="text" id="pdf_title" placeholder="e.g. Annual Exam Timetable 2026–27">
+
+        <label>Google Drive PDF Link</label>
+        <input type="url" id="pdf_link" placeholder="https://drive.google.com/file/d/...">
+
+        <button id="savePdfBtn">📄 Circular Publish Karein</button>
+
+        <hr style="margin:24px 0; border:none; border-top:1px solid #e5e7eb;">
+        <h3>Published Circulars & PDFs</h3>
+        <div id="circularsList"></div>
+      </div>
+
+      <!-- TAB 5: ADMISSION ENQUIRIES -->
       <div id="tabEnquiries" class="card tab-panel hidden">
         <h3>Incoming Admission Enquiries</h3>
         <div id="enquiriesList"></div>
       </div>
 
-      <!-- TAB 5: SITE SETTINGS -->
+      <!-- TAB 6: SITE SETTINGS -->
       <div id="tabSettings" class="card tab-panel hidden">
         <h3>General Website Settings</h3>
         <div class="row">
@@ -420,6 +457,35 @@
         });
       });
 
+      onValue(ref(db, "circulars"), (snap) => {
+        const list = document.getElementById("circularsList");
+        list.innerHTML = "";
+        if (!snap.exists()) {
+          list.innerHTML = "<p>Abhi koi PDF circular publish nahi hua hai.</p>";
+          return;
+        }
+        const items = snap.val();
+        Object.keys(items).reverse().forEach((id) => {
+          const c = items[id];
+          const pageTag = c.page === "academics" ? "📚 Academics Page" : "📰 News Page";
+          const div = document.createElement("div");
+          div.className = "list-item";
+          div.innerHTML = `
+            <span style="background:#dbeafe; color:#1e40af; padding:3px 8px; border-radius:4px; font-size:12px; font-weight:700;">${pageTag}</span>
+            <strong style="margin-left:6px;">${c.title}</strong><br>
+            <small>${c.category} | 📅 ${c.date}</small>
+            <div class="action-row">
+              <a href="${c.link}" target="_blank" class="action-link" style="background:#1d4ed8;">📄 PDF Dekhein</a>
+              <button class="btn-danger btn-sm">Delete</button>
+            </div>
+          `;
+          div.querySelector("button").onclick = () => {
+            if (confirm("Is circular ko delete karein?")) remove(ref(db, "circulars/" + id));
+          };
+          list.appendChild(div);
+        });
+      });
+
       onValue(ref(db, "enquiries"), (snap) => {
         const list = document.getElementById("enquiriesList");
         list.innerHTML = "";
@@ -526,6 +592,27 @@
       document.getElementById("news_desc").value = "";
       document.getElementById("news_date").value = "";
       alert("✅ News publish ho gayi!");
+    };
+
+    document.getElementById("savePdfBtn").onclick = async () => {
+      const page = document.getElementById("pdf_page").value;
+      const category = document.getElementById("pdf_cat").value;
+      const title = document.getElementById("pdf_title").value.trim();
+      const link = document.getElementById("pdf_link").value.trim();
+
+      if (!title || !link) return alert("Title aur Google Drive Link dono zaroori hain.");
+
+      await push(ref(db, "circulars"), {
+        page,
+        category,
+        title,
+        link,
+        date: new Date().toLocaleDateString("en-IN")
+      });
+
+      document.getElementById("pdf_title").value = "";
+      document.getElementById("pdf_link").value = "";
+      alert(`✅ PDF ${page === "academics" ? "Academics" : "News"} page par live ho gaya!`);
     };
 
     document.getElementById("saveSettingsBtn").onclick = async () => {
