@@ -2744,9 +2744,330 @@ window.gpGetAnswer = function (question) {
 };
 
 
-/* =========================================================
-   END SCHOOL ASSISTANT JAVASCRIPT
-   ========================================================= */
+<!-- ================= STYLISH SCHOOL NOTICE POPUP ================= -->
+<style>
+  #gpcPopupOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    z-index: 99999;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  #gpcPopupOverlay.show { display: flex; }
 
+  .gpc-modal {
+    background: #ffffff;
+    width: 100%;
+    max-width: 680px;
+    max-height: 88vh;
+    border-radius: 20px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+    animation: gpcPopIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes gpcPopIn {
+    from { opacity: 0; transform: scale(0.94) translateY(12px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  /* HEADER */
+  .gpc-modal-header {
+    background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+    color: #ffffff;
+    padding: 18px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .gpc-header-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .gpc-header-brand img {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #fff;
+    padding: 2px;
+    object-fit: contain;
+  }
+  .gpc-header-brand h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .gpc-header-brand span {
+    font-size: 12px;
+    opacity: 0.9;
+  }
+  .gpc-close-x {
+    background: rgba(255, 255, 255, 0.18);
+    border: none;
+    color: #fff;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.2s;
+    flex-shrink: 0;
+  }
+  .gpc-close-x:hover { background: rgba(255, 255, 255, 0.32); }
+
+  /* BODY */
+  .gpc-modal-body {
+    padding: 18px 20px;
+    overflow-y: auto;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* HIGHLIGHT ANNOUNCEMENT CARD */
+  .gpc-ann-card {
+    background: linear-gradient(135deg, #fff7ed, #ffedd5);
+    border: 1px solid #fed7aa;
+    border-left: 4px solid #f97316;
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .gpc-ann-badge {
+    display: inline-block;
+    background: #f97316;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 6px;
+  }
+  .gpc-ann-card h4 { margin: 0 0 4px; font-size: 15.5px; color: #9a3412; }
+  .gpc-ann-card p { margin: 0; font-size: 13.5px; color: #431407; line-height: 1.5; }
+
+  /* UPDATE ITEMS */
+  .gpc-update-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 13px 16px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+  }
+  .gpc-update-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+  }
+  .gpc-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: #eef2ff;
+    color: #1d4ed8;
+  }
+  .gpc-tag.pdf { background: #fef3c7; color: #b45309; }
+  .gpc-date { font-size: 12px; color: #64748b; }
+  .gpc-update-card h4 { margin: 0 0 4px; font-size: 15px; color: #0f172a; }
+  .gpc-update-card p { margin: 0; font-size: 13.5px; color: #475569; line-height: 1.55; }
+
+  .gpc-pdf-btn {
+    display: inline-block;
+    margin-top: 8px;
+    background: #1d4ed8;
+    color: #fff !important;
+    text-decoration: none;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .gpc-pdf-btn:hover { background: #1e40af; }
+
+  /* FOOTER */
+  .gpc-modal-footer {
+    padding: 12px 20px;
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .gpc-btn-dontshow {
+    background: transparent;
+    color: #64748b;
+    border: 1px solid #cbd5e1;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .gpc-btn-dontshow:hover { background: #f1f5f9; color: #1e293b; }
+
+  .gpc-btn-close {
+    background: #1d4ed8;
+    color: #ffffff;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .gpc-btn-close:hover { background: #1e40af; }
+
+  @media (max-width: 500px) {
+    .gpc-header-brand h3 { font-size: 14.5px; }
+    .gpc-modal-footer { justify-content: flex-end; }
+  }
+</style>
+
+<div id="gpcPopupOverlay">
+  <div class="gpc-modal">
+    <div class="gpc-modal-header">
+      <div class="gpc-header-brand">
+        <img src="logo.png" alt="Logo">
+        <div>
+          <h3>📢 विद्यालय की नवीनतम सूचनाएँ</h3>
+          <span>घनश्याम प्रसाद चौकरया विद्या मंदिर सरखड़ी</span>
+        </div>
+      </div>
+      <button class="gpc-close-x" id="gpcCloseX" aria-label="Close">&times;</button>
+    </div>
+
+    <div class="gpc-modal-body" id="gpcPopupBody"></div>
+
+    <div class="gpc-modal-footer">
+      <button class="gpc-btn-dontshow" id="gpcDontShowBtn">दोबारा न दिखाएँ</button>
+      <button class="gpc-btn-close" id="gpcCloseBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAQ5UcbIZDdByY_zCwPolSFF46ddGVP9jg",
+    authDomain: "gpc-vidya-mandir.firebaseapp.com",
+    databaseURL: "https://gpc-vidya-mandir-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "gpc-vidya-mandir",
+    storageBucket: "gpc-vidya-mandir.firebasestorage.app",
+    messagingSenderId: "670246224000",
+    appId: "1:670246224000:web:b8d7cba5a1eccfb7fe2665"
+  };
+
+  const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  const overlay = document.getElementById("gpcPopupOverlay");
+  const bodyEl = document.getElementById("gpcPopupBody");
+  let latestSignature = "";
+
+  async function loadStylishPopup() {
+    try {
+      const [annSnap, newsSnap, pdfSnap] = await Promise.all([
+        get(ref(db, "announcement")),
+        get(ref(db, "news")),
+        get(ref(db, "circulars"))
+      ]);
+
+      const ann = annSnap.exists() && annSnap.val().show ? annSnap.val() : null;
+      const newsItems = newsSnap.exists() ? Object.values(newsSnap.val()).reverse() : [];
+      const pdfItems = pdfSnap.exists() ? Object.values(pdfSnap.val()).reverse() : [];
+
+      if (!ann && newsItems.length === 0 && pdfItems.length === 0) return;
+
+      // Smart signature: Naya notice/PDF aate hi popup sabko wapas dikhega
+      latestSignature = (ann?.title || "") + "|" + (newsItems[0]?.title || "") + "|" + (pdfItems[0]?.title || "") + "|" + (newsItems.length + pdfItems.length);
+      if (localStorage.getItem("gpc_popup_hidden_sig") === latestSignature) return;
+
+      bodyEl.innerHTML = "";
+
+      // 1. Highlighted Announcement (agar ON hai)
+      if (ann) {
+        const div = document.createElement("div");
+        div.className = "gpc-ann-card";
+        div.innerHTML = `
+          <span class="gpc-ann-badge">${ann.badge || "📢 IMPORTANT"}</span>
+          <h4>${ann.title}</h4>
+          <p>${ann.description || ""} ${ann.highlight ? "<strong>— " + ann.highlight + "</strong>" : ""}</p>
+        `;
+        bodyEl.appendChild(div);
+      }
+
+      // 2. Latest News & Notices (max 5)
+      newsItems.slice(0, 5).forEach((n) => {
+        const div = document.createElement("div");
+        div.className = "gpc-update-card";
+        div.innerHTML = `
+          <div class="gpc-update-top">
+            <span class="gpc-tag">${n.badge || "📢 NOTICE"}</span>
+            <span class="gpc-date">📅 ${n.date || "Latest"}</span>
+          </div>
+          <h4>${n.title}</h4>
+          <p>${n.description}</p>
+        `;
+        bodyEl.appendChild(div);
+      });
+
+      // 3. Latest PDF Circulars / Results / Timetables (max 5)
+      pdfItems.slice(0, 5).forEach((c) => {
+        const div = document.createElement("div");
+        div.className = "gpc-update-card";
+        div.innerHTML = `
+          <div class="gpc-update-top">
+            <span class="gpc-tag pdf">📄 ${c.category}</span>
+            <span class="gpc-date">📅 ${c.date}</span>
+          </div>
+          <h4>${c.title}</h4>
+          <a href="${c.link}" target="_blank" rel="noopener" class="gpc-pdf-btn">📥 View / Download PDF</a>
+        `;
+        bodyEl.appendChild(div);
+      });
+
+      overlay.classList.add("show");
+    } catch (err) {
+      console.error("Popup error:", err);
+    }
+  }
+
+  function closePopup() {
+    overlay.classList.remove("show");
+  }
+
+  document.getElementById("gpcCloseX").onclick = closePopup;
+  document.getElementById("gpcCloseBtn").onclick = closePopup;
+  document.getElementById("gpcDontShowBtn").onclick = () => {
+    localStorage.setItem("gpc_popup_hidden_sig", latestSignature);
+    closePopup();
+  };
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) closePopup();
+  });
+
+  loadStylishPopup();
+</script>
 </body>
 </html>
