@@ -1715,6 +1715,15 @@
   const bodyEl = document.getElementById("gpcPopupBody");
   let latestSignature = "";
 
+  function extractLink(text = "") {
+    const match = text.match(/(https?:\/\/[^\s]+)/);
+    if (!match) return { cleanText: text, url: "" };
+    return {
+      url: match[1],
+      cleanText: text.replace(match[1], "").trim()
+    };
+  }
+
   async function loadStylishPopup() {
     try {
       const [popImgSnap, annSnap, newsSnap, pdfSnap] = await Promise.all([
@@ -1736,80 +1745,57 @@
 
       bodyEl.innerHTML = "";
 
-      // 1. BRANDED PHOTO SLIDER (No Squishing, Full Caption + WhatsApp Share)
+      // 1. TOPPERS & HIGHLIGHTS HORIZONTAL GALLERY (Sabhi photos ek nazar mein + Share)
       if (popImages.length > 0) {
-        let currentIdx = 0;
+        const galleryWrap = document.createElement("div");
+        galleryWrap.style.cssText = "flex-shrink:0; background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:12px;";
 
-        const sliderCard = document.createElement("div");
-        sliderCard.style.cssText = "flex-shrink:0; border-radius:14px; overflow:hidden; border:2px solid #1d4ed8; background:#fff; box-shadow:0 8px 20px rgba(29,78,216,0.12);";
+        const headerRow = document.createElement("div");
+        headerRow.style.cssText = "display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;";
+        headerRow.innerHTML = `
+          <span style="font-size:13px; font-weight:700; color:#1e3a8a;">🏆 विद्यालय की झलकियाँ एवं प्रतिभाएँ (${popImages.length})</span>
+          <span style="font-size:11px; color:#64748b;">Slide करें →</span>
+        `;
+        galleryWrap.appendChild(headerRow);
 
-        function renderSlide() {
-          const p = popImages[currentIdx];
+        const strip = document.createElement("div");
+        strip.style.cssText = "display:flex; gap:10px; overflow-x:auto; padding-bottom:6px; scroll-snap-type:x mandatory;";
+
+        popImages.forEach((p) => {
           const shareText = encodeURIComponent(
             `🌟 *${p.caption || "विद्यालय की शानदार उपलब्धि"}*\n\n` +
             `🏫 *घनश्याम प्रसाद चौकरया विद्या मंदिर, सरखड़ी (दमोह)*\n` +
-            `🎓 Nursery से Class 8 तक प्रवेश प्रारंभ\n` +
-            `📞 संपर्क: 70245 92100\n` +
-            `🌐 फोटो और पूरी जानकारी देखें:\nhttps://gpcvidyamandir.github.io/`
+            `🎓 Nursery से Class 8 तक प्रवेश प्रारंभ • 📞 70245 92100\n` +
+            `🌐 https://gpcvidyamandir.github.io/`
           );
 
-          sliderCard.innerHTML = `
-            <!-- Top Pride Ribbon -->
-            <div style="background:linear-gradient(135deg,#1e3a8a,#1d4ed8); color:#fff; padding:8px 14px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
-              <div style="display:flex; align-items:center; gap:8px;">
-                <img src="logo.png" alt="Logo" style="width:26px; height:26px; border-radius:50%; background:#fff; padding:2px; object-fit:contain;">
-                <span style="font-size:12.5px; font-weight:700;">घनश्याम प्रसाद चौकरया विद्या मंदिर, सरखड़ी</span>
+          const card = document.createElement("div");
+          // Agar sirf 1 photo hai to poori width legi, 1 se zyada hain to compact cards side-by-side dikhenge
+          const cardWidth = popImages.length === 1 ? "100%" : "215px";
+          card.style.cssText = `flex:0 0 ${cardWidth}; scroll-snap-align:start; border:1px solid #e2e8f0; border-radius:11px; overflow:hidden; background:#f8fafc; display:flex; flex-direction:column;`;
+
+          card.innerHTML = `
+            <a href="${p.image}" target="_blank" rel="noopener" style="display:block; background:#0f172a; text-align:center;">
+              <img src="${p.image}" alt="${p.caption || 'Student Photo'}" style="width:100%; height:${popImages.length === 1 ? '250px' : '165px'}; object-fit:contain; display:block;">
+            </a>
+            <div style="padding:9px 10px; flex:1; display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
+              <div style="font-size:12.5px; font-weight:700; color:#0f172a; line-height:1.35;">
+                ${p.caption || "🌟 विद्यालय गौरव"}
               </div>
-              <span style="background:#f59e0b; color:#fff; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:20px; white-space:nowrap;">
-                ${popImages.length > 1 ? `${currentIdx + 1} / ${popImages.length}` : "★ SPECIAL"}
-              </span>
-            </div>
-
-            <!-- Main Photo -->
-            <div style="background:#0f172a; text-align:center;">
-              <img src="${p.image}" alt="${p.caption || 'School Poster'}" style="width:100%; max-height:340px; object-fit:contain; display:block; margin:auto;">
-            </div>
-
-            <!-- Caption + Promotion Strip + Controls -->
-            <div style="padding:12px 14px; background:#f8fafc;">
-              ${p.caption ? `<div style="font-size:14.5px; font-weight:700; color:#0f172a; margin-bottom:6px; line-height:1.4;">🏆 ${p.caption}</div>` : ""}
-              <div style="font-size:11.5px; color:#475569; margin-bottom:10px;">
-                🎓 Nursery से Class 8 • संस्कार एवं गुणवत्तापूर्ण शिक्षा • 📞 70245 92100
-              </div>
-
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-                <a href="https://wa.me/?text=${shareText}" target="_blank" rel="noopener"
-                   style="display:inline-flex; align-items:center; gap:6px; background:#16a34a; color:#fff; text-decoration:none; padding:7px 13px; border-radius:8px; font-size:12.5px; font-weight:700;">
-                  💬 WhatsApp पर Share करें
-                </a>
-
-                ${popImages.length > 1 ? `
-                  <div style="display:flex; gap:6px;">
-                    <button type="button" id="gpcPrevSlide" style="background:#e2e8f0; color:#0f172a; border:none; padding:7px 12px; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer;">◀ पिछला</button>
-                    <button type="button" id="gpcNextSlide" style="background:#1d4ed8; color:#fff; border:none; padding:7px 12px; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer;">अगला ▶</button>
-                  </div>
-                ` : ""}
-              </div>
+              <a href="https://wa.me/?text=${shareText}" target="_blank" rel="noopener"
+                 style="display:inline-flex; align-items:center; justify-content:center; gap:5px; background:#16a34a; color:#fff; text-decoration:none; padding:5px 10px; border-radius:7px; font-size:11.5px; font-weight:600;">
+                💬 WhatsApp Share
+              </a>
             </div>
           `;
+          strip.appendChild(card);
+        });
 
-          if (popImages.length > 1) {
-            sliderCard.querySelector("#gpcPrevSlide").onclick = () => {
-              currentIdx = (currentIdx - 1 + popImages.length) % popImages.length;
-              renderSlide();
-            };
-            sliderCard.querySelector("#gpcNextSlide").onclick = () => {
-              currentIdx = (currentIdx + 1) % popImages.length;
-              renderSlide();
-            };
-          }
-        }
-
-        renderSlide();
-        bodyEl.appendChild(sliderCard);
+        galleryWrap.appendChild(strip);
+        bodyEl.appendChild(galleryWrap);
       }
 
-      // 2. Highlighted Announcement Text
+      // 2. ANNOUNCEMENT (Agar ON hai)
       if (ann && (ann.title || ann.description)) {
         const div = document.createElement("div");
         div.className = "gpc-ann-card";
@@ -1822,8 +1808,9 @@
         bodyEl.appendChild(div);
       }
 
-      // 3. Latest News & Notices (max 5)
-      newsItems.slice(0, 5).forEach((n) => {
+      // 3. CLEAR NOTICES & RESULTS (Latest 4)
+      newsItems.slice(0, 4).forEach((n) => {
+        const parsed = extractLink(n.description || "");
         const div = document.createElement("div");
         div.className = "gpc-update-card";
         div.style.flexShrink = "0";
@@ -1833,13 +1820,14 @@
             <span class="gpc-date">📅 ${n.date || "Latest"}</span>
           </div>
           <h4>${n.title}</h4>
-          <p>${n.description}</p>
+          ${parsed.cleanText ? `<p>${parsed.cleanText}</p>` : ""}
+          ${parsed.url ? `<a href="${parsed.url}" target="_blank" rel="noopener" class="gpc-pdf-btn">📄 PDF देखें</a>` : ""}
         `;
         bodyEl.appendChild(div);
       });
 
-      // 4. Latest PDF Circulars (max 5)
-      pdfItems.slice(0, 5).forEach((c) => {
+      // 4. PDF CIRCULARS / RESULT SHEETS (Latest 4)
+      pdfItems.slice(0, 4).forEach((c) => {
         const div = document.createElement("div");
         div.className = "gpc-update-card";
         div.style.flexShrink = "0";
@@ -1849,10 +1837,19 @@
             <span class="gpc-date">📅 ${c.date}</span>
           </div>
           <h4>${c.title}</h4>
-          <a href="${c.link}" target="_blank" rel="noopener" class="gpc-pdf-btn">📥 View / Download PDF</a>
+          <a href="${c.link}" target="_blank" rel="noopener" class="gpc-pdf-btn">📥 PDF डाउनलोड / देखें</a>
         `;
         bodyEl.appendChild(div);
       });
+
+      // 5. ALL UPDATES LINK
+      if (newsItems.length > 4 || pdfItems.length > 4) {
+        const moreLink = document.createElement("a");
+        moreLink.href = "news.html";
+        moreLink.textContent = "सभी सूचनाएँ और Result PDFs देखें →";
+        moreLink.style.cssText = "flex-shrink:0; text-align:center; font-size:12.5px; font-weight:700; color:#1d4ed8; text-decoration:none; padding:4px;";
+        bodyEl.appendChild(moreLink);
+      }
 
       overlay.classList.add("show");
     } catch (err) {
