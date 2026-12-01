@@ -1717,34 +1717,80 @@
 
   async function loadStylishPopup() {
     try {
-      const [annSnap, newsSnap, pdfSnap] = await Promise.all([
+      const [popImgSnap, annSnap, newsSnap, pdfSnap] = await Promise.all([
+        get(ref(db, "popupImages")),
         get(ref(db, "announcement")),
         get(ref(db, "news")),
         get(ref(db, "circulars"))
       ]);
 
+      const popImages = popImgSnap.exists() ? Object.values(popImgSnap.val()).reverse() : [];
       const ann = annSnap.exists() && annSnap.val().show ? annSnap.val() : null;
       const newsItems = newsSnap.exists() ? Object.values(newsSnap.val()).reverse() : [];
       const pdfItems = pdfSnap.exists() ? Object.values(pdfSnap.val()).reverse() : [];
 
-      if (!ann && newsItems.length === 0 && pdfItems.length === 0) return;
+      if (popImages.length === 0 && !ann && newsItems.length === 0 && pdfItems.length === 0) return;
 
-      latestSignature = (ann?.title || "") + "|" + (newsItems[0]?.title || "") + "|" + (pdfItems[0]?.title || "") + "|" + (newsItems.length + pdfItems.length);
+      latestSignature = (popImages[0]?.image || "") + "|" + popImages.length + "|" + (ann?.title || "") + "|" + (newsItems[0]?.title || "") + "|" + (pdfItems[0]?.title || "") + "|" + (newsItems.length + pdfItems.length);
       if (localStorage.getItem("gpc_popup_hidden_sig") === latestSignature) return;
 
       bodyEl.innerHTML = "";
 
-      if (ann) {
+      // 1. BRANDED & SHAREABLE POPUP PHOTOS / POSTERS
+      popImages.forEach((p) => {
+        const shareText = encodeURIComponent(
+          `🌟 *${p.caption || "विद्यालय की शानदार उपलब्धि"}*\n\n` +
+          `🏫 *घनश्याम प्रसाद चौकरया विद्या मंदिर, सरखड़ी (दमोह)*\n` +
+          `🎓 Nursery से Class 8 तक प्रवेश प्रारंभ\n` +
+          `📞 संपर्क: 70245 92100\n` +
+          `🌐 फोटो और पूरी जानकारी देखें:\nhttps://gpcvidyamandir.github.io/`
+        );
+
+        const card = document.createElement("div");
+        card.style.cssText = "border-radius:14px; overflow:hidden; border:2px solid #1d4ed8; background:#fff; box-shadow:0 8px 20px rgba(29,78,216,0.12);";
+        card.innerHTML = `
+          <!-- Top Pride Ribbon -->
+          <div style="background:linear-gradient(135deg,#1e3a8a,#1d4ed8); color:#fff; padding:8px 14px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <img src="logo.png" alt="Logo" style="width:26px; height:26px; border-radius:50%; background:#fff; padding:2px; object-fit:contain;">
+              <span style="font-size:12.5px; font-weight:700;">घनश्याम प्रसाद चौकरया विद्या मंदिर, सरखड़ी</span>
+            </div>
+            <span style="background:#f59e0b; color:#fff; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:20px;">★ SPECIAL</span>
+          </div>
+
+          <!-- Main Photo -->
+          <div style="background:#0f172a; text-align:center;">
+            <img src="${p.image}" alt="${p.caption || 'School Poster'}" style="width:100%; max-height:380px; object-fit:contain; display:block; margin:auto;">
+          </div>
+
+          <!-- Caption + Promotion Strip + WhatsApp Share -->
+          <div style="padding:12px 14px; background:#f8fafc;">
+            ${p.caption ? `<div style="font-size:14.5px; font-weight:700; color:#0f172a; margin-bottom:6px;">🏆 ${p.caption}</div>` : ""}
+            <div style="font-size:11.5px; color:#475569; margin-bottom:10px;">
+              🎓 Nursery से Class 8 • संस्कार एवं गुणवत्तापूर्ण शिक्षा • 📞 70245 92100
+            </div>
+            <a href="https://wa.me/?text=${shareText}" target="_blank" rel="noopener"
+               style="display:inline-flex; align-items:center; gap:6px; background:#16a34a; color:#fff; text-decoration:none; padding:7px 14px; border-radius:8px; font-size:12.5px; font-weight:700;">
+              💬 WhatsApp पर Share करें
+            </a>
+          </div>
+        `;
+        bodyEl.appendChild(card);
+      });
+
+      // 2. Highlighted Announcement Text
+      if (ann && (ann.title || ann.description)) {
         const div = document.createElement("div");
         div.className = "gpc-ann-card";
         div.innerHTML = `
           <span class="gpc-ann-badge">${ann.badge || "📢 IMPORTANT"}</span>
-          <h4>${ann.title}</h4>
+          <h4>${ann.title || ""}</h4>
           <p>${ann.description || ""} ${ann.highlight ? "<strong>— " + ann.highlight + "</strong>" : ""}</p>
         `;
         bodyEl.appendChild(div);
       }
 
+      // 3. Latest News & Notices (max 5)
       newsItems.slice(0, 5).forEach((n) => {
         const div = document.createElement("div");
         div.className = "gpc-update-card";
@@ -1759,6 +1805,7 @@
         bodyEl.appendChild(div);
       });
 
+      // 4. Latest PDF Circulars (max 5)
       pdfItems.slice(0, 5).forEach((c) => {
         const div = document.createElement("div");
         div.className = "gpc-update-card";
@@ -1795,6 +1842,5 @@
 
   loadStylishPopup();
 </script>
-
 </body>
 </html>
