@@ -180,6 +180,22 @@
         </div>
 
         <button id="saveAnnBtn">💾 Announcement Save Karein</button>
+        <hr style="margin:24px 0; border:none; border-top:1px solid #e5e7eb;">
+        <h3>🖼️ Home Page Popup Photos (1 se Zyada Add Karein)</h3>
+        <div class="row">
+          <div>
+            <label>Photo / Poster Select Karein</label>
+            <input type="file" id="pop_img_file" accept="image/*">
+          </div>
+          <div>
+            <label>Caption (Optional)</label>
+            <input type="text" id="pop_img_caption" placeholder="e.g. Admission Open 2026-27">
+          </div>
+        </div>
+        <button type="button" id="uploadPopImgBtn">☁️ Popup Photo Add Karein</button>
+        <span id="popUploadStatus" style="margin-left:12px; font-weight:600; color:#1d4ed8;"></span>
+
+        <div id="popupImagesList" class="gallery-grid" style="margin-top:16px;"></div>
       </div>
 
       <!-- TAB 2: GALLERY -->
