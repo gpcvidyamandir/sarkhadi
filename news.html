@@ -797,60 +797,72 @@
   </a>
 
 
-  <!-- ================= NEWS FILTER SCRIPT ================= -->
-
-  <script>
-
-    const newsButtons =
-      document.querySelectorAll("[data-news-filter]");
-
-    const newsItems =
-      document.querySelectorAll(".news-item");
-
-
-    newsButtons.forEach(function(button) {
-
-      button.addEventListener("click", function() {
-
-        newsButtons.forEach(function(item) {
-          item.classList.remove("active");
-        });
-
-        button.classList.add("active");
-
-        const filter =
-          button.getAttribute("data-news-filter");
-
-
-        newsItems.forEach(function(item) {
-
-          const category =
-            item.getAttribute("data-news-category");
-
-
-          if (
-            filter === "all" ||
-            filter === category
-          ) {
-
-            item.style.display = "block";
-
-          } else {
-
-            item.style.display = "none";
-
-          }
-
-        });
-
-      });
-
-    });
-
-  </script>
-
-
+  <!-- ================= LIVE NEWS + FILTER SCRIPT ================= -->
   <script src="script.js"></script>
   <script type="module" src="cms-loader.js"></script>
+
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAQ5UcbIZDdByY_zCwPolSFF46ddGVP9jg",
+      authDomain: "gpc-vidya-mandir.firebaseapp.com",
+      databaseURL: "https://gpc-vidya-mandir-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "gpc-vidya-mandir",
+      storageBucket: "gpc-vidya-mandir.firebasestorage.app",
+      messagingSenderId: "670246224000",
+      appId: "1:670246224000:web:b8d7cba5a1eccfb7fe2665"
+    };
+
+    const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const newsGrid = document.querySelector(".news-grid");
+    const newsButtons = document.querySelectorAll("[data-news-filter]");
+    let currentFilter = "all";
+
+    function applyNewsFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll(".news-item").forEach((item) => {
+        const cat = item.getAttribute("data-news-category");
+        item.style.display = (filter === "all" || filter === cat) ? "block" : "none";
+      });
+    }
+
+    newsButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        newsButtons.forEach((b) => b.classList.remove("active"));
+        button.classList.add("active");
+        applyNewsFilter(button.getAttribute("data-news-filter"));
+      });
+    });
+
+    onValue(ref(db, "news"), (snap) => {
+      document.querySelectorAll(".news-item.live-news").forEach((el) => el.remove());
+
+      if (!snap.exists()) return;
+      const items = Object.values(snap.val());
+
+      items.forEach((n) => {
+        const article = document.createElement("article");
+        article.className = "news-item live-news";
+        article.setAttribute("data-news-category", n.category || "notice");
+
+        article.innerHTML = `
+          <div class="news-top">
+            <span class="news-category">${n.badge || "📢 NOTICE"}</span>
+            <h3>${n.title}</h3>
+            <p>${n.description}</p>
+          </div>
+          <div class="news-date-box">📅 ${n.date || "Latest Update"}</div>
+        `;
+
+        newsGrid.prepend(article);
+      });
+
+      applyNewsFilter(currentFilter);
+    });
+  </script>
 </body>
 </html>
