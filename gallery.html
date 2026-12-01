@@ -1086,7 +1086,138 @@
   renderGallery("all");
 
 </script>
+<!-- ================= SCRIPTS ================= -->
+<script src="script.js"></script>
+<script src="gallery-data.js"></script>
 <script type="module" src="cms-loader.js"></script>
+
+<script type="module">
+  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAQ5UcbIZDdByY_zCwPolSFF46ddGVP9jg",
+    authDomain: "gpc-vidya-mandir.firebaseapp.com",
+    databaseURL: "https://gpc-vidya-mandir-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "gpc-vidya-mandir",
+    storageBucket: "gpc-vidya-mandir.firebasestorage.app",
+    messagingSenderId: "670246224000",
+    appId: "1:670246224000:web:b8d7cba5a1eccfb7fe2665"
+  };
+
+  const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  const galleryContainer = document.getElementById("gallery-container");
+  const filterButtons = document.querySelectorAll(".filter-btn");
+
+  let currentFilter = "all";
+  let liveGalleryData = typeof GALLERY_DATA !== "undefined" ? [...GALLERY_DATA] : [];
+
+  function renderGallery(filter = "all") {
+    currentFilter = filter;
+    galleryContainer.innerHTML = "";
+
+    const categories = {
+      school: { title: "🏫 विद्यालय", subtitle: "School & Campus" },
+      events: { title: "🎉 Events & Celebrations", subtitle: "विद्यालय के कार्यक्रम" },
+      achievements: { title: "🏆 Achievements", subtitle: "उपलब्धियाँ एवं सम्मान" },
+      teachers: { title: "👨‍🏫 Teachers & Staff", subtitle: "शिक्षक एवं विद्यालय परिवार" },
+      memories: { title: "🕊️ Founder & Legacy", subtitle: "विद्यालय की प्रेरणा एवं विरासत" }
+    };
+
+    const selectedCategories = filter === "all" ? Object.keys(categories) : [filter];
+
+    selectedCategories.forEach(category => {
+      const photos = liveGalleryData.filter(item => item.category === category);
+      if (photos.length === 0) return;
+
+      const categoryInfo = categories[category];
+      const categorySection = document.createElement("div");
+      categorySection.className = "gallery-category";
+
+      categorySection.innerHTML = `
+        <div class="category-heading">
+          <h2>${categoryInfo.title}</h2>
+          <span>${categoryInfo.subtitle}</span>
+        </div>
+        <div class="photo-grid"></div>
+      `;
+
+      const photoGrid = categorySection.querySelector(".photo-grid");
+
+      photos.forEach(photo => {
+        const card = document.createElement("div");
+        card.className = "photo-card";
+
+        card.innerHTML = `
+          <img src="${photo.image}" alt="${photo.title}" loading="lazy">
+          <div class="photo-overlay">
+            <h3>${photo.title}</h3>
+            <p>${photo.description || ""}</p>
+          </div>
+        `;
+
+        card.querySelector("img").addEventListener("click", function(event) {
+          event.stopPropagation();
+          openLightbox(photo.image);
+        });
+
+        photoGrid.appendChild(card);
+      });
+
+      galleryContainer.appendChild(categorySection);
+    });
+
+    if (galleryContainer.children.length === 0) {
+      galleryContainer.innerHTML = `
+        <div class="empty-gallery">
+          <h3>📸 अभी इस category में photos उपलब्ध नहीं हैं</h3>
+          <p>नई photos जल्द ही यहाँ जोड़ी जाएँगी।</p>
+        </div>
+      `;
+    }
+  }
+
+  filterButtons.forEach(button => {
+    button.addEventListener("click", function() {
+      filterButtons.forEach(btn => btn.classList.remove("active"));
+      this.classList.add("active");
+      renderGallery(this.getAttribute("data-filter"));
+    });
+  });
+
+  function openLightbox(imageSrc) {
+    const lightbox = document.getElementById("lightbox");
+    document.getElementById("lightbox-img").src = imageSrc;
+    lightbox.classList.add("show");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeLightbox() {
+    document.getElementById("lightbox").classList.remove("show");
+    document.body.style.overflow = "";
+  }
+
+  window.closeLightbox = closeLightbox;
+
+  document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") closeLightbox();
+  });
+
+  renderGallery("all");
+
+  onValue(ref(db, "gallery"), (snap) => {
+    const baseData = typeof GALLERY_DATA !== "undefined" ? [...GALLERY_DATA] : [];
+    if (snap.exists()) {
+      const firebasePhotos = Object.values(snap.val()).reverse();
+      liveGalleryData = [...firebasePhotos, ...baseData];
+    } else {
+      liveGalleryData = baseData;
+    }
+    renderGallery(currentFilter);
+  });
+</script>
 
 </body>
 
