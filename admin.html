@@ -642,6 +642,72 @@
       });
       alert("✅ Settings live update ho gayi!");
     };
+   // ===== MULTIPLE POPUP PHOTOS =====
+    onValue(ref(db, "popupImages"), (snap) => {
+      const container = document.getElementById("popupImagesList");
+      if (!container) return;
+      container.innerHTML = "";
+      if (!snap.exists()) {
+        container.innerHTML = "<p>Abhi popup mein koi photo nahi hai.</p>";
+        return;
+      }
+      const items = snap.val();
+      Object.keys(items).reverse().forEach((id) => {
+        const item = items[id];
+        const div = document.createElement("div");
+        div.className = "gallery-item";
+        div.innerHTML = `
+          <img src="${item.image}" alt="Popup Photo">
+          <div class="info">
+            <small>${item.caption || "Popup Poster"}</small><br><br>
+            <button type="button" class="btn-danger btn-sm">🗑️ Delete</button>
+          </div>
+        `;
+        div.querySelector("button").onclick = () => {
+          if (confirm("Is photo ko popup se hatayein?")) {
+            remove(ref(db, "popupImages/" + id));
+          }
+        };
+        container.appendChild(div);
+      });
+    });
+
+    document.getElementById("uploadPopImgBtn").onclick = async () => {
+      const file = document.getElementById("pop_img_file").files[0];
+      const caption = document.getElementById("pop_img_caption").value.trim();
+      const status = document.getElementById("popUploadStatus");
+
+      if (!file) return alert("Pehle koi photo select karein.");
+
+      status.textContent = "⏳ Uploading...";
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+      try {
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
+          method: "POST",
+          body: formData
+        });
+        const data = await res.json();
+        if (!data.secure_url) throw new Error(data.error?.message || "Upload fail ho gaya");
+
+        const optimizedUrl = data.secure_url.replace("/upload/", "/upload/f_auto,q_auto/");
+
+        await push(ref(db, "popupImages"), {
+          image: optimizedUrl,
+          caption
+        });
+
+        document.getElementById("pop_img_file").value = "";
+        document.getElementById("pop_img_caption").value = "";
+        status.textContent = "✅ Popup mein add ho gayi!";
+        setTimeout(() => (status.textContent = ""), 3000);
+      } catch (err) {
+        status.textContent = "";
+        alert("Upload Error: " + err.message);
+      }
+    }; 
   </script>
 </body>
 </html>
