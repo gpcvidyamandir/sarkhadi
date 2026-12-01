@@ -696,7 +696,64 @@
 
   </section>
 
+<!-- ================= NEWS PDF SECTION ================= -->
+<section>
+  <div class="container">
+    <div class="section-title">
+      <span>OFFICIAL CIRCULARS</span>
+      <h2>📄 महत्वपूर्ण सूचनाएँ एवं अवकाश सूची (PDF)</h2>
+    </div>
+    <div id="news-pdf-box" style="display:grid; gap:14px; max-width:850px; margin:auto;">
+      <p style="text-align:center; color:#666;">Loading...</p>
+    </div>
+  </div>
+</section>
 
+<script type="module">
+  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAQ5UcbIZDdByY_zCwPolSFF46ddGVP9jg",
+    authDomain: "gpc-vidya-mandir.firebaseapp.com",
+    databaseURL: "https://gpc-vidya-mandir-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "gpc-vidya-mandir",
+    storageBucket: "gpc-vidya-mandir.firebasestorage.app",
+    messagingSenderId: "670246224000",
+    appId: "1:670246224000:web:b8d7cba5a1eccfb7fe2665"
+  };
+
+  const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  onValue(ref(db, "circulars"), (snap) => {
+    const box = document.getElementById("news-pdf-box");
+    if (!box) return;
+    box.innerHTML = "";
+
+    const allItems = snap.exists() ? Object.values(snap.val()).reverse() : [];
+    const newsPdfs = allItems.filter(c => c.page === "news");
+
+    if (newsPdfs.length === 0) {
+      box.innerHTML = `<p style="text-align:center; color:#666;">अभी कोई Notice PDF उपलब्ध नहीं है।</p>`;
+      return;
+    }
+
+    newsPdfs.forEach((c) => {
+      const card = document.createElement("div");
+      card.style.cssText = "background:#fff; padding:16px 20px; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.06); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;";
+      card.innerHTML = `
+        <div>
+          <span style="font-size:12px; font-weight:700; color:#b45309; background:#fef3c7; padding:4px 10px; border-radius:20px;">${c.category}</span>
+          <h3 style="margin:8px 0 4px; font-size:17px;">${c.title}</h3>
+          <small style="color:#666;">📅 ${c.date}</small>
+        </div>
+        <a href="${c.link}" target="_blank" rel="noopener" class="btn" style="padding:9px 16px; font-size:14px;">📥 View / Download PDF</a>
+      `;
+      box.appendChild(card);
+    });
+  });
+</script>
   <!-- ================= FOOTER ================= -->
 
   <footer>
